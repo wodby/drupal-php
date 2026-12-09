@@ -19,7 +19,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  BASE_IMAGE_REVISION: r21
+  BASE_IMAGE_REVISION: r22
 
 jobs:
   build:
