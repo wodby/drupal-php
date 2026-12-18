@@ -76,6 +76,15 @@ default params values:
 
 See [wodby/php](https://github.com/wodby/php) for all actions
 
+## Drupal 12 and Drush 15
+
+Drupal 12 requires PHP 8.5 and Drush 15. Drush 15 has no `drush` command: its
+commands run through Drupal's `dr` command (`vendor/bin/dr`), and they need a
+full URL such as `--url=https://example.com` to build links or pick a
+multisite site. With `DRUPAL_VERSION=12`, the image's `cache-clear`,
+`cache-rebuild` and `user-login` actions call `dr`. Drush 15 has no
+`site:install`: install a site with the web installer.
+
 ## HTML5 form validation
 
 For Drupal 11, generated settings explicitly enable HTML5 form validation unless
@@ -86,6 +95,9 @@ in `settings.php`.
 Drupal still reports an upgrade warning when this setting is `TRUE`. Test custom
 forms and conditionally required fields before disabling it. See the
 [Drupal change record](https://www.drupal.org/node/3537128).
+
+For Drupal 12, generated settings leave `enable_html5_validation` unset, so Drupal's
+default applies and browser validation is disabled.
 
 ## Aggregate file permissions
 
