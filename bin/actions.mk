@@ -34,6 +34,23 @@ drush-import:
 init-drupal:
 	DRUPAL_SITE_DIR=$(DRUPAL_SITE_DIR) DRUPAL_ROOT=$(DRUPAL_ROOT) init_drupal
 
+# Drupal 12 projects use Drush 15, which runs only through core's dr command.
+# dr finds the Drupal root from its own location and picks the site by URL;
+# a URL without a scheme would be read as a path.
+ifeq ($(shell [ "$(DRUPAL_VERSION)" -ge 12 ] 2>/dev/null && echo dr),dr)
+cache-clear:
+ifeq ($(target),all)
+	dr cache:rebuild
+else
+	dr cache:clear $(target)
+endif
+
+cache-rebuild:
+	dr cache:rebuild
+
+user-login:
+	@dr --url=$(or $(WODBY_PRIMARY_URL),http://$(WODBY_PRIMARY_HOST)) user:login
+else
 cache-clear:
 	drush -r $(DRUPAL_ROOT) cache-clear $(target)
 
@@ -42,6 +59,7 @@ cache-rebuild:
 
 user-login:
 	@drush -r $(DRUPAL_ROOT) user-login --uri=$(WODBY_PRIMARY_HOST)
+endif
 
 drush8-alias:
 	@DRUPAL_SITE_DIR=$(DRUPAL_SITE_DIR) DRUPAL_ROOT=$(DRUPAL_ROOT) drush8_alias

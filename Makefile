@@ -80,13 +80,16 @@ test:
 	docker run --rm --network none --user root \
 		-v "$(CURDIR)/tests/asset-permissions.sh:/tmp/asset-permissions.sh:ro" \
 		$(REPO):$(TAG) bash /tmp/asset-permissions.sh
+	docker run --rm --network none --entrypoint /docker-entrypoint.sh -e DRUPAL_VERSION=12 $(REPO):$(TAG) --configure-runtime
 ifeq ($(PHP_VER),8.2)
-	@echo "Drupal 11 doesn't support PHP <8.3"
+	@echo "Drupal 11 doesn't support PHP <8.3, Drupal 12 requires PHP 8.5"
 	cd ./tests/10 && IMAGE=$(REPO):$(TAG) ./run.sh
 else ifeq ($(PHP_VER),8.5)
 	@echo "Drupal 10 doesn't support PHP 8.5"
 	cd ./tests/11 && IMAGE=$(REPO):$(TAG) ./run.sh
-else	
+	cd ./tests/12 && IMAGE=$(REPO):$(TAG) ./run.sh
+else
+	@echo "Drupal 12 requires PHP 8.5"
 	cd ./tests/10 && IMAGE=$(REPO):$(TAG) ./run.sh
 	cd ./tests/11 && IMAGE=$(REPO):$(TAG) ./run.sh
 endif
